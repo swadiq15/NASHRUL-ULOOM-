@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Madrasa Result Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary: #2563eb;
+            --success: #059669;
+            --danger: #dc2626;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white; padding: 1.5rem; text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 5px; }
+        .header p { font-size: 0.9rem; opacity: 0.9; }
+
+        .container {
+            width: 95%; max-width: 500px; margin: -20px auto 0; 
+            z-index: 10; padding-bottom: 2rem;
+            flex: 1;
+        }
+
+        /* Search Box */
+        .search-box {
+            background: white; padding: 1.5rem; border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .search-box h2 { color: var(--dark); font-size: 1.2rem; margin-bottom: 1rem; }
+
+        .input-group { display: flex; gap: 8px; }
+        input {
+            flex: 1; padding: 12px; border: 2px solid #e2e8f0;
+            border-radius: 8px; font-size: 16px; outline: none; transition: border 0.3s;
+        }
+        input:focus { border-color: var(--primary); }
+        button {
+            background: var(--primary); color: white; border: none;
+            padding: 0 20px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:active { transform: scale(0.98); }
+
+        /* Result Card */
+        .result-card {
+            background: white; border-radius: 12px; padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); position: relative; overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .watermark {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 5rem; color: rgba(0,0,0,0.03); font-weight: 800; pointer-events: none; white-space: nowrap;
+        }
+
+        .card-header { text-align: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 1rem; margin-bottom: 1rem; }
+        .card-header h3 { color: var(--dark); font-size: 1.2rem; letter-spacing: 1px; }
+        #resultDate { font-size: 0.8rem; color: #64748b; }
+
+        .info-row {
+            display: flex; justify-content: space-between; padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .label { color: #64748b; font-size: 0.9rem; }
+        .value { color: var(--dark); font-weight: 600; text-align: right; }
+
+        .result-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin: 1.5rem 0;
+        }
+        .result-box {
+            padding: 1rem; border-radius: 8px; text-align: center;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .rank-box { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
+        .box-label { font-size: 0.8rem; opacity: 0.8; }
+        .box-value { font-size: 1.4rem; font-weight: 700; }
+
+        .remarks-section {
+            text-align: center; background: #f8fafc; padding: 1rem;
+            border-radius: 8px; border: 1px solid #e2e8f0;
+        }
+        .remark-text { color: var(--dark); font-weight: 600; display: block; margin-top: 5px; }
+
+        .status-pass { background: #dcfce7 !important; color: #166534 !important; }
+        .status-fail { background: #fee2e2 !important; color: #991b1b !important; }
+
+        .hidden { display: none !important; }
+        .error { color: var(--danger); font-size: 0.9rem; margin-top: 10px; }
+        .print-btn { 
+            width: 100%; background: #334155; color: white; border: none;
+            margin-top: 1rem; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; 
+        }
+
+        .loading-container { text-align: center; padding: 2rem; }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid #e2e8f0;
+            border-top: 4px solid var(--primary); border-radius: 50%;
+            margin: 0 auto 10px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        footer { text-align: center; padding: 2rem; color: #94a3b8; font-size: 0.8rem; margin-top: auto; }
+
+        @media print {
+            .search-box, .print-btn, .header, footer { display: none !important; }
+            .container { margin: 0; width: 100%; max-width: none; }
+            .result-card { border: 2px solid #000; box-shadow: none; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <header class="header">
+            <div class="logo-area">
+                <h1>Nashrul Uloom</h1>
+                <p>Madrasa Result Portal 2025-26</p>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="search-box">
+                <h2>Check Your Result</h2>
+                <div class="input-group">
+                    <input type="number" id="studentId" placeholder="Enter Register No (e.g. 1, 10, 25)" autocomplete="off">
+                    <button onclick="findResult()">Search</button>
+                </div>
+                <p id="errorMsg" class="error"></p>
+            </div>
+
+            <div id="loadingSpinner" class="loading-container hidden">
+                <div class="spinner"></div>
+                <p>Searching Records...</p>
+            </div>
+
+            <div id="resultDisplay" class="result-card hidden">
+                <div class="watermark">RESULT</div>
+                
+                <div class="card-header">
+                    <h3>RESULT CARD</h3>
+                    <span id="resultDate">Date: 16-02-2026</span>
+                </div>
+
+                <div class="student-info">
+                    <div class="info-row">
+                        <span class="label">Name</span>
+                        <span class="value" id="studentName"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Register No</span>
+                        <span class="value" id="regNo"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Class</span>
+                        <span class="value" id="studentClass"></span>
+                    </div>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-box rank-box">
+                        <span class="box-label">Class Rank</span>
+                        <span class="box-value" id="classRank">-</span>
+                    </div>
+                    <div class="result-box status-box" id="statusBox">
+                        <span class="box-label">Status</span>
+                        <span class="box-value" id="status"></span>
+                    </div>
+                </div>
+
+                <div class="remarks-section">
+                    <span class="label">Remarks:</span>
+                    <span class="remark-text" id="remarks"></span>
+                </div>
+
+                <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Misbahul Huda Institution</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // YOUR DATA HERE
+        const studentsData = [
+            // BOYS (1-9)
+            { "reg_no": "1", "name": "MUHAMMED SHAMIL M", "class": "Class 9 (Boys)", "marks": 57, "result": "FAILED" },
+            { "reg_no": "2", "name": "MUHAMMED HANAN P", "class": "Class 9 (Boys)", "marks": 110, "result": "PASSED" },
+            { "reg_no": "3", "name": "SAHAD FARIS C", "class": "Class 9 (Boys)", "marks": 113, "result": "PASSED" },
+            { "reg_no": "4", "name": "AHMED AJSAL PP", "class": "Class 9 (Boys)", "marks": 80, "result": "PASSED" },
+            { "reg_no": "5", "name": "HISHAM CK", "class": "Class 9 (Boys)", "marks": 57, "result": "FAILED" },
+            { "reg_no": "6", "name": "ADNAN K", "class": "Class 9 (Boys)", "marks": 47, "result": "FAILED" },
+            { "reg_no": "7", "name": "MUHAMMED JISAN P", "class": "Class 9 (Boys)", "marks": 81, "result": "FAILED" },
+            { "reg_no": "8", "name": "MUHAMMED SHIBIN M", "class": "Class 9 (Boys)", "marks": 30, "result": "FAILED" },
+            { "reg_no": "9", "name": "MIDLAJ T", "class": "Class 9 (Boys)", "marks": 68, "result": "PASSED" },
+
+            // GIRLS (10-32)
+            { "reg_no": "10", "name": "HUDA AK", "class": "Class 9 (Girls)", "marks": 81, "result": "PASSED" },
+            { "reg_no": "11", "name": "RIYA FATHIMA PP", "class": "Class 9 (Girls)", "marks": 101, "result": "PASSED" },
+            { "reg_no": "12", "name": "FATHIMA SANHA PP", "class": "Class 9 (Girls)", "marks": 99, "result": "PASSED" },
+            { "reg_no": "13", "name": "FATHIMA RAFHA PP", "class": "Class 9 (Girls)", "marks": 107, "result": "PASSED" },
+            { "reg_no": "14", "name": "FATHIMA RIYA PP", "class": "Class 9 (Girls)", "marks": 50, "result": "FAILED" },
+            { "reg_no": "15", "name": "FATHIMA NIYA EK", "class": "Class 9 (Girls)", "marks": 104, "result": "PASSED" },
+            { "reg_no": "16", "name": "FATHIMA SAJA C", "class": "Class 9 (Girls)", "marks": 78, "result": "PASSED" },
+            { "reg_no": "17", "name": "FATHIMA NASHVA T", "class": "Class 9 (Girls)", "marks": 79, "result": "PASSED" },
+            { "reg_no": "18", "name": "FATHIMA SAMEEHA MV", "class": "Class 9 (Girls)", "marks": 105, "result": "PASSED" },
+            { "reg_no": "19", "name": "RAFA FATHIMA T", "class": "Class 9 (Girls)", "marks": 84, "result": "PASSED" },
+            { "reg_no": "20", "name": "MURSHIDA C", "class": "Class 9 (Girls)", "marks": 40, "result": "FAILED" },
+            { "reg_no": "21", "name": "NAJA FATHIMA C", "class": "Class 9 (Girls)", "marks": 117, "result": "PASSED" },
+            { "reg_no": "22", "name": "NISHBA FATHIMA K", "class": "Class 9 (Girls)", "marks": 110, "result": "PASSED" },
+            { "reg_no": "23", "name": "MINHA C", "class": "Class 9 (Girls)", "marks": 87, "result": "PASSED" },
+            { "reg_no": "24", "name": "FATHIMA HIBA", "class": "Class 9 (Girls)", "marks": 86, "result": "PASSED" },
+            { "reg_no": "25", "name": "FATHIMA NAHLA PP", "class": "Class 9 (Girls)", "marks": 90, "result": "PASSED" },
+            { "reg_no": "26", "name": "FATHIMA RIYA MV", "class": "Class 9 (Girls)", "marks": 96, "result": "PASSED" },
+            { "reg_no": "27", "name": "AYISHA ZIYA K", "class": "Class 9 (Girls)", "marks": 84, "result": "PASSED" },
+            { "reg_no": "28", "name": "AMNA VP", "class": "Class 9 (Girls)", "marks": 62, "result": "FAILED" },
+            { "reg_no": "29", "name": "AYISHA HANNA", "class": "Class 9 (Girls)", "marks": 88, "result": "PASSED" },
+            { "reg_no": "30", "name": "MINHA FATHIMA PP", "class": "Class 9 (Girls)", "marks": 80, "result": "PASSED" },
+            { "reg_no": "31", "name": "THANHA SHERIN KP", "class": "Class 9 (Girls)", "marks": 69, "result": "FAILED" },
+            { "reg_no": "32", "name": "FATHIMA SHUHADA P", "class": "Class 9 (Girls)", "marks": 73, "result": "PASSED" }
+        ];
+
+        function getRankInClass(student) {
+            const classMates = studentsData.filter(s => s.class === student.class);
+            classMates.sort((a, b) => b.marks - a.marks);
+            return classMates.findIndex(s => s.reg_no === student.reg_no) + 1;
+        }
+
+        function getRemarks(student) {
+            if (student.result === "FAILED") return "Better luck next time. Work hard!";
+            if (student.marks >= 110) return "Outstanding Performance!";
+            if (student.marks >= 95) return "Excellent! Keep it up.";
+            if (student.marks >= 80) return "Very Good.";
+            if (student.marks >= 60) return "Good.";
+            return "Needs Improvement.";
+        }
+
+        function findResult() {
+            const searchId = document.getElementById('studentId').value.trim();
+            const resultDiv = document.getElementById('resultDisplay');
+            const loadingDiv = document.getElementById('loadingSpinner');
+            const errorMsg = document.getElementById('errorMsg');
+
+            // Reset UI
+            resultDiv.classList.add('hidden');
+            loadingDiv.classList.add('hidden');
+            errorMsg.innerText = '';
+
+            if (!searchId) {
+                errorMsg.innerText = "Please enter Register Number";
+                return;
+            }
+
+            loadingDiv.classList.remove('hidden');
+
+            setTimeout(() => {
+                loadingDiv.classList.add('hidden');
+                
+                // Find Student
+                const student = studentsData.find(s => s.reg_no === searchId);
+
+                if (student) {
+                    document.getElementById('studentName').innerText = student.name;
+                    document.getElementById('regNo').innerText = student.reg_no;
+                    document.getElementById('studentClass').innerText = student.class;
+                    document.getElementById('status').innerText = student.result;
+                    
+                    const statusBox = document.getElementById('statusBox');
+                    statusBox.className = "result-box status-box";
+                    
+                    if (student.result === "PASSED") {
+                        statusBox.classList.add("status-pass");
+                        document.getElementById('classRank').innerText = getRankInClass(student);
+                    } else {
+                        statusBox.classList.add("status-fail");
+                        document.getElementById('classRank').innerText = "-";
+                    }
+
+                    document.getElementById('remarks').innerText = getRemarks(student);
+                    resultDiv.classList.remove('hidden');
+                } else {
+                    errorMsg.innerText = "Result not found! Check Register No.";
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>
